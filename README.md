@@ -111,12 +111,18 @@ In case a NeTEx line makes use of multiple transport modes/submodes, only the tr
 | water      |      nationalCarFerry       |            NATIONAL_CAR_FERRY_SERVICE | 1002                 | 
 | water      |     sightseeingService      |              SIGHTSEEING_BOAT_SERVICE | 1015                 | 
 
+# Releasing
 
+[![Maven Central](https://img.shields.io/maven-central/v/org.entur/netex-gtfs-converter-java)](https://central.sonatype.com/artifact/org.entur/netex-gtfs-converter-java)
 
+Pushes to `main` only build. To publish a release to Maven Central, open
+[Actions > Release to Maven Central](https://github.com/entur/netex-gtfs-converter-java/actions/workflows/release.yml),
+click **Run workflow** and choose the increment:
 
+| From `1.2.3-SNAPSHOT` | Releases | Next version |
+|---|---|---|
+| `patch` (default) | 1.2.3 | 1.2.4-SNAPSHOT |
+| `minor` | 1.3.0 | 1.3.1-SNAPSHOT |
+| `major` | 2.0.0 | 2.0.1-SNAPSHOT |
 
-
-
-
-
-
+The workflow commits both versions to `main` and tags the release. Do not change the version in `pom.xml` by hand.

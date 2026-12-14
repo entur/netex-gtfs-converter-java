@@ -63,4 +63,4 @@ Tests use JUnit 5 + Mockito. The integration test `GtfsExportTest` runs a full N
 
 ## CI
 
-GitHub Actions workflow (`.github/workflows/push.yml`): builds with `mvn package -PprettierCheck`, runs Sonar analysis, and publishes releases to Maven Central on main branch pushes.
+GitHub Actions workflow (`.github/workflows/push.yml`): builds with `mvn package -PprettierCheck` and runs Sonar analysis. It does not release. A person releases to Maven Central by hand with `.github/workflows/release.yml` (see README, Releasing).
