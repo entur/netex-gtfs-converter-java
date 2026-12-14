@@ -1,4 +1,6 @@
-name: Build and push
+name: Build
+
+# Builds and tests only. Release with the "Release to Maven Central" workflow (release.yml).
 on:
   push:
     branches:
@@ -9,10 +11,6 @@ on:
 env:
     JFROG_USER: ${{ secrets.ARTIFACTORY_AUTH_USER }}
     JFROG_PASS: ${{ secrets.ARTIFACTORY_AUTH_TOKEN }}
-    SONATYPE_GPG_KEY_BASE64: ${{ secrets.SONATYPE_GPG_KEY_BASE64 }}
-    SONATYPE_USERNAME: ${{ secrets.SONATYPE_USERNAME }}
-    SONATYPE_PASSWORD: ${{ secrets.SONATYPE_PASSWORD }}
-    SONATYPE_GPG_KEY_PASSWORD: ${{ secrets.SONATYPE_GPG_KEY_PASSWORD }}
     NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
 jobs:
   maven-package:
@@ -60,14 +58,3 @@ jobs:
         uses: actions/upload-artifact@v7.0.2
         with:
           path: target/*.jar
-  publish-release:
-    if: github.repository_owner == 'entur' && github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [ maven-package ]
-    name: Publish release to maven central
-    uses: entur/gha-maven-central/.github/workflows/maven-publish.yml@v1.3.1
-    secrets: inherit
-    with:
-      java_distribution: temurin
-      push_to_repo: true
-      snapshot: false
-      java_version: 25
