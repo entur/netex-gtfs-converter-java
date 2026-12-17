@@ -22,12 +22,22 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.Map;
+import java.util.function.Consumer;
+import java.util.function.Supplier;
+import org.entur.netex.gtfs.export.util.GtfsTextUtil;
 import org.onebusaway.csv_entities.schema.EntitySchema;
 import org.onebusaway.csv_entities.schema.FieldMapping;
+import org.onebusaway.gtfs.model.Agency;
+import org.onebusaway.gtfs.model.FeedInfo;
+import org.onebusaway.gtfs.model.Route;
+import org.onebusaway.gtfs.model.Stop;
+import org.onebusaway.gtfs.model.StopTime;
+import org.onebusaway.gtfs.model.Trip;
 import org.onebusaway.gtfs.serialization.GtfsWriter;
 
 /**
- * GTFSWriter that ignores specific GTFS fields.
+ * GTFSWriter that ignores specific GTFS fields and normalizes free-text fields with
+ * {@link GtfsTextUtil#normalize(String)}.
  */
 public class FilteredFieldsGtfsWriter extends GtfsWriter {
 
@@ -50,6 +60,70 @@ public class FilteredFieldsGtfsWriter extends GtfsWriter {
       EntitySchema entitySchema = this.getEntitySchemaFactory().getSchema(key);
       removeFields(entitySchema, value);
     });
+  }
+
+  @Override
+  public void handleEntity(Object entity) {
+    normalizeTextFields(entity);
+    super.handleEntity(entity);
+  }
+
+  private static void normalizeTextFields(Object entity) {
+    switch (entity) {
+      case Agency agency -> {
+        normalize(agency::getName, agency::setName);
+        normalize(agency::getUrl, agency::setUrl);
+        normalize(agency::getPhone, agency::setPhone);
+        normalize(agency::getFareUrl, agency::setFareUrl);
+        normalize(agency::getEmail, agency::setEmail);
+      }
+      case Route route -> {
+        normalize(route::getShortName, route::setShortName);
+        normalize(route::getLongName, route::setLongName);
+        normalize(route::getDesc, route::setDesc);
+        normalize(route::getUrl, route::setUrl);
+      }
+      case Stop stop -> {
+        normalize(stop::getCode, stop::setCode);
+        normalize(stop::getName, stop::setName);
+        normalize(stop::getDesc, stop::setDesc);
+        normalize(stop::getUrl, stop::setUrl);
+        normalize(stop::getPlatformCode, stop::setPlatformCode);
+      }
+      case Trip trip -> {
+        normalize(trip::getTripShortName, trip::setTripShortName);
+        normalize(trip::getTripHeadsign, trip::setTripHeadsign);
+      }
+      case StopTime stopTime -> normalize(
+        stopTime::getStopHeadsign,
+        stopTime::setStopHeadsign
+      );
+      case FeedInfo feedInfo -> {
+        normalize(feedInfo::getPublisherName, feedInfo::setPublisherName);
+        normalize(feedInfo::getPublisherUrl, feedInfo::setPublisherUrl);
+        normalize(feedInfo::getVersion, feedInfo::setVersion);
+      }
+      default -> {
+        // no free-text field
+      }
+    }
+  }
+
+  /** A value that normalizes to empty is set to null. */
+  private static void normalize(
+    Supplier<String> getter,
+    Consumer<String> setter
+  ) {
+    String value = getter.get();
+    if (value == null) {
+      return;
+    }
+    String normalized = GtfsTextUtil.normalize(value);
+    if (normalized.isEmpty()) {
+      setter.accept(null);
+    } else if (!normalized.equals(value)) {
+      setter.accept(normalized);
+    }
   }
 
   private static void removeFields(

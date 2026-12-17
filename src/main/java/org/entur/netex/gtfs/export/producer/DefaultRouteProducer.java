@@ -22,6 +22,7 @@ import jakarta.xml.bind.annotation.adapters.HexBinaryAdapter;
 import org.entur.netex.gtfs.export.exception.GtfsExportException;
 import org.entur.netex.gtfs.export.repository.GtfsDatasetRepository;
 import org.entur.netex.gtfs.export.repository.NetexDatasetRepository;
+import org.entur.netex.gtfs.export.util.GtfsTextUtil;
 import org.entur.netex.gtfs.export.util.MultilingualStringUtil;
 import org.entur.netex.gtfs.export.util.TransportModeUtil;
 import org.entur.netex2.model.Line;
@@ -70,8 +71,9 @@ public class DefaultRouteProducer implements RouteProducer {
     // Each GTFS field is fed by its closest NeTEx counterpart first:
     // the NeTEx public code becomes the GTFS short name, falling back to the NeTEx short name
     // the NeTEx name becomes the GTFS long name, falling back to the NeTEx short name
+    // normalized before the comparison with the long name below
     String publicCode = line.getPublicCode() != null
-      ? line.getPublicCode().getValue()
+      ? GtfsTextUtil.normalize(line.getPublicCode().getValue())
       : null;
     String shortNameValue = MultilingualStringUtil.getValue(
       line.getShortName()
