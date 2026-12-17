@@ -278,6 +278,36 @@ class RouteProducerTest {
   }
 
   @Test
+  void testRouteProducerWithPublicCodeEqualToNameExceptForTrailingWhitespace() {
+    Line line = createTestLine();
+    line.setPublicCode(new PublicCodeStructure().withValue(LINE_NAME + "\n"));
+
+    NetexDatasetRepository netexDatasetRepository = mock(
+      NetexDatasetRepository.class
+    );
+    when(netexDatasetRepository.getAuthorityIdForLine(line))
+      .thenReturn(TEST_AUTHORITY_ID);
+
+    GtfsDatasetRepository gtfsDatasetRepository = mock(
+      GtfsDatasetRepository.class
+    );
+    Agency agency = new Agency();
+    agency.setId(TEST_AUTHORITY_ID);
+    when(gtfsDatasetRepository.getAgencyById(TEST_AUTHORITY_ID))
+      .thenReturn(agency);
+
+    RouteProducer routeProducer = new DefaultRouteProducer(
+      netexDatasetRepository,
+      gtfsDatasetRepository
+    );
+
+    Route route = routeProducer.produce(line);
+
+    Assertions.assertEquals(LINE_NAME, route.getShortName());
+    Assertions.assertNull(route.getLongName());
+  }
+
+  @Test
   void testRouteProducerWithoutAnyName() {
     Line line = createTestLine();
     line.setPublicCode(null);

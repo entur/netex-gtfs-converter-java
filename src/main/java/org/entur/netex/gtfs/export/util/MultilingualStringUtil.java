@@ -41,9 +41,10 @@ public final class MultilingualStringUtil {
    * {@code <Name><Text lang="no">Oslo S</Text></Name>}). Raw text takes precedence; whitespace-only
    * fragments (indentation around {@code <Text>} children) are ignored. When only {@code <Text>}
    * children are present, the first non-blank one is returned since GTFS is single-language.
+   * The value is normalized with {@link GtfsTextUtil#normalize(String)}.
    *
    * @param multilingualString the multilingual string
-   * @return the string value, or null if the multilingual string is null or has no non-blank content
+   * @return the normalized string value, or null if there is no non-blank content
    */
   public static String getValue(MultilingualString multilingualString) {
     if (multilingualString == null) {
@@ -63,17 +64,19 @@ public final class MultilingualStringUtil {
       } else if (
         item instanceof JAXBElement<?> jaxbElement &&
         jaxbElement.getValue() instanceof TextType textType &&
-        firstTextElement == null &&
-        textType.getValue() != null &&
-        !textType.getValue().isBlank()
+        firstTextElement == null
       ) {
-        firstTextElement = textType.getValue();
+        firstTextElement = normalizeToNull(textType.getValue());
       }
     }
-    if (!rawText.isEmpty()) {
-      return rawText.toString();
-    }
-    return firstTextElement;
+    // normalize the whole value: fragments may carry the spaces between words
+    String normalizedRawText = normalizeToNull(rawText.toString());
+    return normalizedRawText != null ? normalizedRawText : firstTextElement;
+  }
+
+  private static String normalizeToNull(String value) {
+    String normalized = GtfsTextUtil.normalize(value);
+    return normalized == null || normalized.isEmpty() ? null : normalized;
   }
 
   /**

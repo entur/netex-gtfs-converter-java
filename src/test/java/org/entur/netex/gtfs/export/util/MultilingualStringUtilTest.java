@@ -119,6 +119,26 @@ class MultilingualStringUtilTest {
     assertEquals("Oslo S", MultilingualStringUtil.getValue(multilingualString));
   }
 
+  @Test
+  void testLineBreakInsideTextElementBecomesOneSpace() {
+    MultilingualString multilingualString = multilingualString(
+      "\n  ",
+      textElement("Oslo\r\nS", "no"),
+      "\n"
+    );
+    assertEquals("Oslo S", MultilingualStringUtil.getValue(multilingualString));
+  }
+
+  @Test
+  void testTextElementIsUsedWhenPlainTextNormalizesToEmpty() {
+    MultilingualString multilingualString = multilingualString(
+      "\u0085",
+      textElement("\u0085", "no"),
+      textElement("Oslo S", "en")
+    );
+    assertEquals("Oslo S", MultilingualStringUtil.getValue(multilingualString));
+  }
+
   private static MultilingualString multilingualString(
     Serializable... content
   ) {
