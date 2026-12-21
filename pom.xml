@@ -65,7 +65,7 @@
         <zt-zip.version>1.18.3</zt-zip.version>
         <commons-csv.version>1.14.1</commons-csv.version>
         <logback-classic.version>1.6.8</logback-classic.version>
-        <geotools.version>33.0</geotools.version>
+        <geotools.version>35.3</geotools.version>
 
         <maven.compiler.release>21</maven.compiler.release>
 
